@@ -1,0 +1,6 @@
+{
+  "prior_core_release": "0247da30b7ffba0bb3b2caefba6ed129314829dd",
+  "change": "Flattened active core classes and replaced legacy package paths with DuplexFlow names.",
+  "shared_code_attribution": "THIRD_PARTY_NOTICES.md",
+  "checkpoint_state_keys": "Preserved; inactive legacy parameter slots are retained only for strict checkpoint loading."
+}

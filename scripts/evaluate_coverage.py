@@ -21,14 +21,20 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--tm-cutoff", type=float, default=0.45)
     args = parser.parse_args()
-    samples = sorted(p for p in args.samples.glob("length_*/na_sample_*.pdb") if not p.stem.endswith("_traj"))
+    samples = sorted(
+        p
+        for p in args.samples.glob("length_*/na_sample_*.pdb")
+        if not p.stem.endswith("_traj")
+    )
     if not samples:
         parser.error("Expected nested length_*/na_sample_*.pdb samples.")
     if args.output.exists() and any(args.output.iterdir()):
         parser.error("Use an empty output directory.")
     references = args.reference_list.read_text().splitlines()
     if not references or len(references) != len(set(references)):
-        parser.error("Reference list must be nonempty and contain unique PDB filenames.")
+        parser.error(
+            "Reference list must be nonempty and contain unique PDB filenames."
+        )
     if any(not (args.reference_dir / name).is_file() for name in references):
         parser.error("Some listed reference files are missing.")
     flat = args.output / "flat"
@@ -44,19 +50,52 @@ def main():
     shutil.copy2(args.reference_list, reference_list)
     cluster_file = args.output / "clusters.tsv"
     with (args.output / "qtmclust.log").open("w") as log:
-        subprocess.run([args.qtmclust, "-dir", str(flat) + "/", str(generated_list), "-TMcut", str(args.tm_cutoff), "-o", str(cluster_file)], check=True, stdout=log, stderr=subprocess.STDOUT)
+        subprocess.run(
+            [
+                args.qtmclust,
+                "-dir",
+                str(flat) + "/",
+                str(generated_list),
+                "-TMcut",
+                str(args.tm_cutoff),
+                "-o",
+                str(cluster_file),
+            ],
+            check=True,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+        )
     align_file = args.output / "alignments.tsv"
     with align_file.open("w") as out, (args.output / "usalign.log").open("w") as err:
-        subprocess.run([args.usalign, "-dir1", str(flat) + "/", str(generated_list), "-dir2", str(args.reference_dir) + "/", str(reference_list), "-outfmt", "2"], check=True, stdout=out, stderr=err)
+        subprocess.run(
+            [
+                args.usalign,
+                "-dir1",
+                str(flat) + "/",
+                str(generated_list),
+                "-dir2",
+                str(args.reference_dir) + "/",
+                str(reference_list),
+                "-outfmt",
+                "2",
+            ],
+            check=True,
+            stdout=out,
+            stderr=err,
+        )
     nearest = defaultdict(dict)
     with align_file.open() as handle:
         for row in csv.DictReader(handle, delimiter="\t"):
             sample = Path(row["#PDBchain1"].split(":")[0]).name
             reference = Path(row["PDBchain2"].split(":")[0]).name
             if reference in nearest[sample]:
-                raise ValueError("Expected one-chain samples/references, found repeated alignment pairs.")
+                raise ValueError(
+                    "Expected one-chain samples/references, found repeated alignment pairs."
+                )
             nearest[sample][reference] = float(row["TM2"])
-    if set(nearest) != set(names) or any(set(values) != set(references) for values in nearest.values()):
+    if set(nearest) != set(names) or any(
+        set(values) != set(references) for values in nearest.values()
+    ):
         raise ValueError("Incomplete alignments: do not report partial novelty.")
     pdbtm = statistics.fmean(max(values.values()) for values in nearest.values())
     summary = {
@@ -65,7 +104,9 @@ def main():
         "diversity": len(cluster_file.read_text().splitlines()) / len(samples),
         "novelty_1_minus_pdbtm": 1.0 - pdbtm,
         "mean_max_reference_TM2": pdbtm,
-        "reference_list_sha256": hashlib.sha256(reference_list.read_bytes()).hexdigest(),
+        "reference_list_sha256": hashlib.sha256(
+            reference_list.read_bytes()
+        ).hexdigest(),
         "TM_normalization": "reference length (TM2), matching the original evaluation",
     }
     (args.output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")

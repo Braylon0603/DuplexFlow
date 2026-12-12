@@ -70,7 +70,7 @@ model:
     seq_tfmr_num_heads: 4
     seq_tfmr_num_layers: 2
     num_blocks: 6
-  nfmp:
+  message_passing:
     n_heads: 4
     msg_hidden: 64
     v_dim: 64
@@ -187,23 +187,23 @@ inference:
   ckpt_path: checkpoints/duplexflow.ckpt
   output_dir: samples
   name: duplexflow-k32
-  evalsuite:
+  evaluation:
     run_eval: false
-    eval_save_dir: evaluation/duplexflow-k32
+    output_dir: evaluation/duplexflow-k32
     gpu_id1: 0
     gpu_id2: 0
+    n_sequences: 8
+    temperature: 0.1
+    rmsd_thresh: 5.5
+    tm_thresh: 0.45
+    adapters:
+      grnade: duplexflow.external.grnade_api.gRNAde
+      rhofold: duplexflow.external.rhofold_api.rhofold.rf
+      rhofold_config: duplexflow.external.rhofold_api.rhofold.config
+      features: duplexflow.external.rhofold_api.rhofold.utils.alphabet
     paths:
-      rnasolo_path: data/rnasolo/
-      rnasolo_metadata_path: metadata/rna_metadata.csv
-      usalign_path: rna_backbone_design/tools/cpp/USalign
-      qtmclust_path: rna_backbone_design/tools/cpp/qTMclust
-      tmscore_path: rna_backbone_design/tools/cpp/TMscore
-    constants:
-      seqlen_range:
-      - 40
-      - 150
-      tm_thresh: 0.45
-      rmsd_thresh: 5.5
+      rhofold_checkpoint: checkpoints/rhofold.pt
+      tmscore_path: TMscore
   use_gpu: true
   num_gpus: 1
   save_base_frames: true

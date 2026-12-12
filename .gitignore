@@ -28,5 +28,5 @@ dist/
 *.pdb
 *.cif
 *.log
-rna_backbone_design/tools/
+/duplexflow/external/
 release-artifacts/

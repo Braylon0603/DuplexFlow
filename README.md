@@ -2,90 +2,73 @@
 
 **Projection-Guided Dual-Frame Flow Matching for RNA 3D Structure Generation**
 
-DuplexFlow generates RNA backbone and nucleobase geometry without conditioning
-on nucleotide identities. It combines backbone-relative nucleobase frames,
-dual-stream geometric message passing and projection-derived edge feedback.
+DuplexFlow jointly generates RNA backbone and nucleobase geometry without
+conditioning on nucleotide identities. Backbone-relative nucleobase frames,
+dual-stream geometric message passing and projection-derived edge feedback
+connect global fold organization with local nucleotide geometry.
 
-This is a curated **core-code export**, not the original experiment workspace.
-The default is the K=32 model. Training data, checkpoints, generated molecules,
-logs, manuscripts and rebuttal files are intentionally excluded. Pretrained
-weights are not bundled; provide a compatible checkpoint for sampling or train
-one with the included code.
+## Core Implementation
 
-## What to Read
+The method is implemented directly in the `duplexflow` package, not through a
+chain of experimental model subclasses:
 
-Start with `train.py`, `sample.py`, `configs/duplexflow.yaml` and the stable imports
-in `duplexflow/`. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) maps these to the
-original core implementation. Internal dependency filenames are preserved for
-checkpoint compatibility; unrelated experimental variants are excluded.
+| File | Role |
+| --- | --- |
+| `duplexflow/model.py` | Dual-stream equivariant denoiser |
+| `duplexflow/embeddings.py` | Geometric edge embeddings and projection feedback |
+| `duplexflow/message_passing.py` | Backbone, nucleobase and cross-stream aggregation |
+| `duplexflow/projection.py` | Local phosphodiester-linkage correction |
+| `duplexflow/flow.py` | Coupled-frame corruption and flow integration |
+| `duplexflow/training.py` | Losses, training and coordinate export |
+| `duplexflow/reconstruction.py` | Sequence-specific full-atom reconstruction |
+| `configs/duplexflow.yaml` | Default K=32 model and launch settings |
+
+See [Architecture](docs/ARCHITECTURE.md) for frame conventions and checkpoint
+compatibility. Data, model weights, generated molecules and experimental logs
+are not included.
 
 ## Installation
 
-Use Python 3.11. Install a PyTorch 2.7 build matching your CUDA environment first,
-then install this repository:
+Use Python 3.11 and a PyTorch 2.7 build matching your CUDA environment:
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-# Example only: select the wheel index appropriate for your CUDA environment.
+# CUDA 12.8 example; select compatible wheels for your machine.
 python -m pip install torch==2.7.0 --index-url https://download.pytorch.org/whl/cu128
 python -m pip install torch-scatter -f https://data.pyg.org/whl/torch-2.7.0+cu128.html
 python -m pip install -e '.[test]'
 python -m pytest -q
 ```
 
-The source environment used PyTorch 2.7.0+cu128 and PyTorch Lightning 2.6.1.
-No Flash-IPA installation is required for the default non-flash model.
-See [docs/EVALUATION.md](docs/EVALUATION.md) for optional external evaluation tools.
+Default generation does not require Flash-IPA, sequence-design models or
+structure predictors. Optional evaluation tools are described in
+[Evaluation](docs/EVALUATION.md).
 
-## Data Preparation
+## Prepare Data and Train
 
-Obtain RNASolo RNA PDBs separately, then preprocess them:
-
-```bash
-python process_rna_pdb_files.py --pdb_dir data/rnasolo --write_dir data/rnasolo_proc
-```
-
-Set `data_cfg.csv_path` to the resulting metadata CSV. Its `processed_path`
-column must point to readable preprocessed files. Base-frame features are
-computed by this preprocessor; `add_base_frame_to_pkls.py` is provided only for
-updating older processed files and modifies those files in place.
-
-No data or metadata are uploaded with this repository. The inherited data
-loader filters lengths to 40-150 nt and samples a training-pool monitoring
-subset; this release does not create a new held-out validation/test split.
-
-## Training
+Obtain RNA PDBs separately and preprocess them, including nucleobase frames:
 
 ```bash
+python prepare_data.py --pdb_dir data/rnasolo --write_dir data/rnasolo_proc
 CUDA_VISIBLE_DEVICES=0 python train.py \
   data_cfg.csv_path=data/rnasolo_proc/rna_metadata.csv
 ```
 
-Four-GPU training:
+For four GPUs, add `experiment.num_devices=4` and use
+`CUDA_VISIBLE_DEVICES=0,1,2,3`. The metadata's `processed_path` entries must
+point to readable files. The monitoring subset is sampled from the
+training pool, not a new held-out validation split.
 
-```bash
-CUDA_VISIBLE_DEVICES=0,1,2,3 python train.py \
-  data_cfg.csv_path=data/rnasolo_proc/rna_metadata.csv \
-  experiment.num_devices=4
-```
+Defaults are 200 epochs, K=32, local CSV logging and checkpoints every 20 epochs,
+with all periodic checkpoints and `last.ckpt` retained. Epochs are zero-based,
+including 019, 039, ..., 159, 179 and 199. Full-state resume uses
+`experiment.warm_start`; use trusted checkpoint files only.
 
-Defaults: 200 epochs, K=32, local CSV logging, checkpoint every 20 epochs,
-all periodic checkpoints retained, and `last.ckpt`. Epoch numbers are zero-based,
-so the saved periodic epochs include 019, 039, ..., 159, 179 and 199.
-Enable W&B explicitly with `experiment.log_wandb=true`.
+## Sample Structures
 
-Full-state resume uses `experiment.warm_start`; do not use an untrusted checkpoint:
-
-```bash
-CUDA_VISIBLE_DEVICES=0,1,2,3 python train.py \
-  data_cfg.csv_path=data/rnasolo_proc/rna_metadata.csv \
-  experiment.num_devices=4 \
-  'experiment.warm_start=checkpoints/epoch\=059-step\=YOUR_STEP.ckpt'
-```
-
-## Sampling
+Provide a compatible trained checkpoint:
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python sample.py \
@@ -95,20 +78,18 @@ CUDA_VISIBLE_DEVICES=0 python sample.py \
   inference.samples.samples_per_length=20
 ```
 
-This generates 20 structures for each length 40, 50, ..., 150 (240 total), plus
-absolute base frames at `samples/duplexflow-k32/length_*/na_sample_*_base_frame.pt`.
-CLI sampling settings override any inference settings saved in the checkpoint;
-network parameters/configuration still come from that checkpoint.
+This generates 20 structures at each length 40, 50, ..., 150, plus absolute
+nucleobase frames in `samples/duplexflow-k32/length_*/`. Sampling options come
+from the CLI; the checkpoint supplies the network configuration and weights.
 
-Projection feedback is used during inference. The inherited coordinate-export
-path can also apply a final linkage correction, controlled by the checkpoint's
-`experiment.training.suite_projection.enabled` setting. This behavior is
-preserved, not silently disabled by the code export.
+Projection feedback operates inside the denoiser. The coordinate exporter
+also applies linkage correction when the checkpoint's
+`experiment.training.suite_projection.enabled` is true. These are separate
+settings, preserved during the refactor.
 
-## Full-Atom Reconstruction
+## Reconstruct Full Atoms
 
-Design a sequence separately (for example with gRNAde), then place its base atoms
-using the saved generated poses:
+Assign a sequence separately, then instantiate its atoms using generated poses:
 
 ```bash
 python -m scripts.reconstruct_fullatom \
@@ -118,16 +99,12 @@ python -m scripts.reconstruct_fullatom \
   --output fullatom/sample_0.pdb
 ```
 
-Replace the sequence placeholder with an actual A/C/G/U sequence of the correct
-length. Reconstruction is not energy minimization or experimental validation.
+Replace the sequence placeholder with an actual A/C/G/U sequence. Reconstruction
+does not imply energy minimization, native-pose accuracy or experimental validation.
 
-## Reproducibility and Attribution
+## Evaluation and Attribution
 
-- `SOURCE_MANIFEST.json` identifies the selected source files and their hashes.
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) lists release-only changes.
-- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) preserves upstream attribution.
-- Dataset preparation, trained weights and external-tool setup remain separate
-  prerequisites. This source export alone does not reproduce all manuscript tables.
-
-Based on RNA-FrameFlow and Protein FrameFlow; retain their licenses and cite
-the underlying work when using the inherited components.
+[Evaluation](docs/EVALUATION.md) documents self-consistency, diversity, novelty
+and MolProbity commands. [Verification](docs/VERIFICATION.md) records tests and
+their limits. Shared geometry and attention utilities retain their licenses and
+source notices in [Third-Party Notices](THIRD_PARTY_NOTICES.md).

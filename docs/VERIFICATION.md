@@ -1,28 +1,32 @@
-# Release Verification
+# Verification
 
-Checks completed on 2026-12-12 in the existing source environment
-(Python 3.11, PyTorch 2.7.0+cu128, PyTorch Lightning 2.6.1):
+The refactor was checked in the existing Python 3.11 / PyTorch 2.7.0+cu128 /
+PyTorch Lightning 2.6.1 environment.
 
-- All included Python files compile.
-- `train.py --cfg job` and `sample.py --cfg job` resolve the flattened config.
-- Six pytest checks pass: default settings, frame composition round-trip,
-  finite linkage projection with fixed anchors, dual-stream forward output,
-  full-atom export and isolation from the original source checkout.
-- The original relative-frame K=32 epoch-159 checkpoint loads with
-  `strict=True`: all 1,278 state tensors match.
-- One 40-nt GPU sample runs successfully through `sample.py`, using two flow
-  steps solely as a software smoke test, not a quality benchmark. Backbone PDB,
-  trajectory and absolute base frames are written.
-- The full-atom CLI exports an A/C/G/U sequence using those frames.
-- The independent coverage CLI runs US-align and qTMclust for one sample and
-  two references, verifies complete alignments and writes a summary.
-- Hatchling builds the wheel successfully.
+## Core Equivalence
 
-The source files are scanned for local home paths and common credential
-patterns before committing. Training data, model weights, generated molecules,
-raw evaluation outputs and the original Git history are excluded.
+Using the same existing K=32 epoch-159 checkpoint and fixed synthetic inputs:
 
-These checks use the existing installed environment, not a fresh installation.
-A full training run, distributed training, end-to-end external gRNAde/RhoFold+
-evaluation and the Phenix scoring command have not been rerun as part of this
-code export. The release does not claim fresh reproduction of manuscript metrics.
+- All 1,278 state tensors load with `strict=True`.
+- Parameter registration order is retained for positional optimizer-state loading.
+- Eight predicted output tensors match the pre-refactor implementation.
+- Fifteen training-loss components match.
+- All 1,044 computed parameter-gradient tensors match.
+- The maximum absolute difference in each comparison is 0.0 on this check.
+
+The test uses a fixed small synthetic batch, not a complete benchmark or proof
+of identical behavior for every possible input. Constructor simplification
+changes initialization order for new training runs.
+
+## Other Checks
+
+Unit tests cover defaults, frame composition, projection, forward output,
+full-atom reconstruction, package isolation and paired-candidate selection.
+CLI configuration, wheel building, GPU sampling and full-atom export are also
+smoke-tested. Data, checkpoints and test molecules are not bundled.
+
+The refolding evaluator is a smaller, standalone implementation that retains
+candidate-selection, atom-selection and threshold conventions. Its ranking
+logic is unit-tested; end-to-end external gRNAde/RhoFold+ inference is not
+rerun in this code-only refactor. Full distributed training, a clean-environment
+installation and Phenix scoring have not been revalidated.

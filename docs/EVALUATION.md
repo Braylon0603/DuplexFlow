@@ -1,51 +1,37 @@
-# Optional Evaluation Dependencies
+# Evaluation
 
-Core generation does not require gRNAde, RhoFold+, alignment executables or
-Phenix. Their implementations, model weights and binaries are not redistributed
-in this small source-only repository.
+## Self-Consistency
 
-`evaluate.py` preserves the existing `EvalSuite` interface. To run it, prepare
-the following separately, respecting each upstream license:
+`duplexflow/evaluation/consistency.py` designs candidate sequences, refolds them
+and compares their structures with the generated RNA. It writes per-sequence
+and per-structure CSVs plus a JSON summary.
 
-1. The RNA-FrameFlow-compatible gRNAde adapter and weights at
-   `rna_backbone_design/tools/grnade_api/`.
-2. The RNA-FrameFlow-compatible RhoFold+ adapter and weights at
-   `rna_backbone_design/tools/rhofold_api/`.
-3. US-align, qTMclust and TMscore executables, configured through
-   `inference.evalsuite.paths`.
-4. A reference PDB directory and RNA metadata CSV, including the cluster columns
-   required by the inherited evaluator.
-
-The adapter paths refer to the integration used by RNA-FrameFlow, not a claim
-that a plain upstream gRNAde/RhoFold checkout can be copied there unchanged.
-See the RNA-FrameFlow repository for its integration and weight preparation:
-https://github.com/rish-16/rna-backbone-design
-
-Useful upstream projects:
-
-- gRNAde: https://github.com/chaitjo/geometric-rna-design
-- RhoFold+: https://github.com/ml4bio/RhoFold
-- US-align: https://github.com/pylelab/USalign
-- Phenix: https://phenix-online.org/
-
-After installing the adapters and their dependencies, use an empty output
-directory for each evaluation:
+Install gRNAde and RhoFold+ adapters and their weights separately. Their module
+paths are configurable under `inference.evaluation.adapters`; the expected
+interfaces are `gRNAde.design_from_pdb_file`, `RhoFold`, `rhofold_config`
+and `get_features`. External implementations are not bundled or relabeled as
+DuplexFlow code. Set `paths.rhofold_checkpoint` and `paths.tmscore_path`.
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python evaluate.py \
   inference.name=duplexflow-k32 \
-  inference.evalsuite.eval_save_dir=evaluation/k32-run1 \
-  inference.evalsuite.paths.rnasolo_path=data/rnasolo/ \
-  inference.evalsuite.paths.rnasolo_metadata_path=metadata/rna_metadata.csv
+  inference.evaluation.output_dir=evaluation/k32-run1 \
+  inference.evaluation.paths.rhofold_checkpoint=checkpoints/rhofold.pt \
+  inference.evaluation.paths.tmscore_path=/path/to/TMscore
 ```
 
-The evaluator requires a GPU and the external models. This curated release
-does not include their weights, so end-to-end external refolding is not covered
-by the lightweight smoke tests.
+Defaults are eight designed sequences per structure and design temperature 0.1.
+The minimum-RMSD candidate is selected, and scTM is taken from that same
+candidate, preserving the manuscript protocol. RMSD uses C3', C4' and O3';
+TM-score uses the external RNA TMscore executable. Validity thresholds are
+scRMSD <= 5.5 angstroms and scTM >= 0.45.
 
-## Coverage Without Refolding Models
+Use an empty output directory for each run. Missing or incomplete refolding
+results raise an error rather than silently reducing the denominator.
 
-For diversity and novelty alone, no gRNAde/RhoFold installation is needed:
+## Diversity and Novelty
+
+These metrics require alignment executables and references, not refolding models:
 
 ```bash
 python -m scripts.evaluate_coverage \
@@ -57,10 +43,13 @@ python -m scripts.evaluate_coverage \
   --output evaluation/coverage
 ```
 
-Supply the exact reference list used for the comparison. The script records
-its hash and verifies that every sample was aligned against every reference.
+The exact reference list is part of the protocol. The script verifies complete
+sample-reference comparisons and records the list hash. Novelty is
+`1 - mean(max reference TM2)`; it is not the raw pdbTM score.
 
-For backbone MolProbity clashscore, activate Phenix in your shell first:
+## Steric Quality
+
+Activate a separately installed Phenix environment, then run:
 
 ```bash
 python -m scripts.clashscore \
@@ -69,18 +58,14 @@ python -m scripts.clashscore \
   --omit-o2-prime
 ```
 
-The last flag matches the manuscript's backbone convention by omitting O2'.
-It does not remove nucleobases from full-atom input. Use backbone-only PDBs for
-backbone scores and omit the flag for full-atom scores. Each structure runs in
-an isolated temporary directory to avoid Phenix output-file collisions.
+The flag omits O2' to match the manuscript backbone convention. It does not
+remove nucleobases from full-atom input: use backbone-only PDBs for backbone
+scores. For full-atom scores, use reconstructed full-atom PDBs without that flag.
+Each scoring job uses an isolated temporary directory.
 
-## Metric Conventions
+## Interpretation
 
-- Self-consistency validity uses scRMSD <= 5.5 angstroms or scTM >= 0.45.
-- The underlying evaluator prints **pdbTM**, where lower is better. Manuscript
-  novelty is **1 - pdbTM**, where higher is better.
-- Always preserve the exact novelty reference list when comparing variants.
-- Backbone-only and full-atom clashscores use different atom sets and must not
-  be conflated. Use a separately installed Phenix/MolProbity for steric scoring.
-- Full-atom reconstruction uses the generated absolute base frames and a
-  separately designed sequence, not template replacement of predicted poses.
+Self-consistency tests computational sequence-structure compatibility; it does
+not establish native-pose accuracy or biological function. Backbone and
+full-atom clashscores use different atom sets. Contact geometry and contact
+prevalence should also be reported separately.

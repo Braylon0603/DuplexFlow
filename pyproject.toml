@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "duplexflow"
-version = "0.1.0"
+version = "0.2.0"
 description = "Projection-Guided Dual-Frame Flow Matching for RNA 3D Structure Generation"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
@@ -37,7 +37,7 @@ test = ["pytest>=8,<10"]
 evaluation = ["torch-geometric>=2.6", "ml-collections>=1.0", "cpdb-protein>=0.2"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["duplexflow", "rna_backbone_design"]
+packages = ["duplexflow"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
