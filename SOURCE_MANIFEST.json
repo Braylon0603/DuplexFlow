@@ -1,0 +1,250 @@
+{
+  "source_project": "rna-backbone-design",
+  "source_config": "config_rel_base_nupa_v2_allpair_branchcrossdualnode_predfeedback_directionalcrossknn_noclash_noseq",
+  "variant": "relative nucleobase frames, dual streams, K=32, projection feedback",
+  "copied_files": [
+    {
+      "path": "add_base_frame_to_pkls.py",
+      "source_sha256": "0607ff91cb5d5ad6d8cf0bc637bb1d11e9ade90c130ce6aa1b7f13cef2e2ec35"
+    },
+    {
+      "path": "process_rna_pdb_files.py",
+      "source_sha256": "5796b0029a20e80d516d52f4d971f6d26481245dcac994f460ead8641dbf68bb"
+    },
+    {
+      "path": "rna_backbone_design/__init__.py",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rna_backbone_design/analysis/__init__.py",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rna_backbone_design/analysis/evalsuite.py",
+      "source_sha256": "33269732e3ee2816973284cca4944334bac97c85054d0d291c79abebaf7eeb82"
+    },
+    {
+      "path": "rna_backbone_design/analysis/full_atom_utils.py",
+      "source_sha256": "f15882686e16fab8aacb52be56df5085eb53b79f13517abbcd4b9d3aef81fdab"
+    },
+    {
+      "path": "rna_backbone_design/analysis/metrics.py",
+      "source_sha256": "cb0e474bb9e54e154cd6c1730e8726b3b2909ea77726d76dc8e60135b6457ee6"
+    },
+    {
+      "path": "rna_backbone_design/analysis/utils.py",
+      "source_sha256": "7c33ee8aa0e2c1024d26f74cc6e2d2593d83f77ee2afe19567c8f972cfc7962e"
+    },
+    {
+      "path": "rna_backbone_design/data/__init__.py",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rna_backbone_design/data/all_atom.py",
+      "source_sha256": "c12a593b0f380b53ded3532c334132934d98bf98884f4eace297615f335fa719"
+    },
+    {
+      "path": "rna_backbone_design/data/complex.py",
+      "source_sha256": "d6d4ad0106fd07f0dd12ccfbebed7f4d7880760308de22791a16cc9f23ff921b"
+    },
+    {
+      "path": "rna_backbone_design/data/complex_constants.py",
+      "source_sha256": "44d7c05f5e179cb00c2cf01cd41cd3bb74a6553d4ae86c1f78c5da4fed2b9c43"
+    },
+    {
+      "path": "rna_backbone_design/data/data_transforms.py",
+      "source_sha256": "d4e4aba49c9a1fa6d6ca1a19e529df1cc3e8b681b43b24dce668ff13ed004457"
+    },
+    {
+      "path": "rna_backbone_design/data/datamodule_codesign.py",
+      "source_sha256": "e0be7199c058e646e954a9f1b19d1fb102289cb842c82c1482ad5e19f90b4211"
+    },
+    {
+      "path": "rna_backbone_design/data/dataset_codesign.py",
+      "source_sha256": "7a6a5124e5297ec53d186d365a6f98e0500d947e4b2f690b53bdbfcf8cc438c6"
+    },
+    {
+      "path": "rna_backbone_design/data/interpolant.py",
+      "source_sha256": "36cbf55c18dda049720d0f71468e3c02db587b5382ec73b9efac8ec3955e46b1"
+    },
+    {
+      "path": "rna_backbone_design/data/interpolant_rel_base_v2.py",
+      "source_sha256": "9a6dafb1910dbb9affc1f0dcfffcbbea0c7de8d493b9222f062815c4ef97aebf"
+    },
+    {
+      "path": "rna_backbone_design/data/nucleotide_constants.py",
+      "source_sha256": "a02859871bee9984c45ee8b5ed527e40042bd26a14fbe173e1c1120a33fe5792"
+    },
+    {
+      "path": "rna_backbone_design/data/parsers.py",
+      "source_sha256": "21e9249d8e20b3e6a255938571e516db93de42e3aad450cba2390d247f59b8b3"
+    },
+    {
+      "path": "rna_backbone_design/data/parsing.py",
+      "source_sha256": "1763c1a21ac7e5bc8a9fdcb53b271ea2cb7bb11b4f880827d774d9110809531e"
+    },
+    {
+      "path": "rna_backbone_design/data/pdb_na_datamodule_base.py",
+      "source_sha256": "8c85d4c078c030cc6a032e6a1454d3b9373db3521131f21fb806206e4817ade0"
+    },
+    {
+      "path": "rna_backbone_design/data/pdb_na_dataset_base.py",
+      "source_sha256": "30ca81c074524fee2fb4203fcd767d49eb1b6c75c4bbf5803db20d54fa8c132b"
+    },
+    {
+      "path": "rna_backbone_design/data/protein_constants.py",
+      "source_sha256": "fd1d26ce8606bfd0e4b791654251679387cab6891ace3d01e3d1a809270ce25d"
+    },
+    {
+      "path": "rna_backbone_design/data/rigid_utils.py",
+      "source_sha256": "d4013688b368ee03d17342c25536d41847333562468af4c25043611dbd4b6e26"
+    },
+    {
+      "path": "rna_backbone_design/data/so3_utils.py",
+      "source_sha256": "4592c191e54e2eadb45452dbbcddfac011630b07b74051e3f6fa73fe51bbc56c"
+    },
+    {
+      "path": "rna_backbone_design/data/utils.py",
+      "source_sha256": "dcc804eb8904f30f6dd82905d4256f496e74eaf263526ec3920c8724ee337f61"
+    },
+    {
+      "path": "rna_backbone_design/data/vocabulary.py",
+      "source_sha256": "f2c4e52a91c997ca560b9f919c109c88e5d5b2a4895f289842c6ed85be4122ee"
+    },
+    {
+      "path": "rna_backbone_design/models/__init__.py",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "rna_backbone_design/models/backbone_suite_projector.py",
+      "source_sha256": "2798dd4c99a3a958f8cd335ea0a84748fad9cceb068ac7f9597064ce05691628"
+    },
+    {
+      "path": "rna_backbone_design/models/base_anchor_projection.py",
+      "source_sha256": "49fce615003d546eaa11ea05b680591b2df3b46202063fd2bf4c97c0e2085795"
+    },
+    {
+      "path": "rna_backbone_design/models/callback.py",
+      "source_sha256": "356bbb20b0dc9b3baff35c4f55113f7d0ae67efd742c7a0f7c41f61d9321bcec"
+    },
+    {
+      "path": "rna_backbone_design/models/dual_frame_ipa.py",
+      "source_sha256": "a42165ae34e3b3488ea0562a80df9c016b2bb0d03ea8a13d6cc6935aa1340b1d"
+    },
+    {
+      "path": "rna_backbone_design/models/edge_embedder.py",
+      "source_sha256": "d7bcd8f9019c09983fcc85e4a8ec3dd3155e3b1d38921a8604a82e0288f48314"
+    },
+    {
+      "path": "rna_backbone_design/models/edge_embedder_allpair.py",
+      "source_sha256": "b88028d0b68b4117427f5a15b73b3aa4a089a04b10381496d8bfc07571566d26"
+    },
+    {
+      "path": "rna_backbone_design/models/edge_embedder_allpair_branch_cross_dual_node.py",
+      "source_sha256": "9236e0261986fd413df2bc8db2b4cb920c4db94e50f76e3950c01dbaf45f5337"
+    },
+    {
+      "path": "rna_backbone_design/models/edge_embedder_allpair_branch_cross_dual_node_predicted_feedback.py",
+      "source_sha256": "c5a6314f175c2f58b8871473698c0efe5e7de054fe19e1bae34ae7c6d60daeca"
+    },
+    {
+      "path": "rna_backbone_design/models/flow_model.py",
+      "source_sha256": "f377a89073302c9b0288b5b3d3d02121f756cbe0ff587f25e5b8f629e6283e5a"
+    },
+    {
+      "path": "rna_backbone_design/models/flow_module.py",
+      "source_sha256": "0186a16d3bf3eff20df3e808739ae22e431f8273ce540b2c46eb862ef017c1ec"
+    },
+    {
+      "path": "rna_backbone_design/models/ipa_pytorch.py",
+      "source_sha256": "ae8c827c8ec63baaf53591380c081567df2a1b9be746fab28a05643b4449d018"
+    },
+    {
+      "path": "rna_backbone_design/models/nfmp_v4.py",
+      "source_sha256": "f94286e88a05de54f9f01ff41b58509f8ed88f9ee16c21da79cf4be0ddb0f195"
+    },
+    {
+      "path": "rna_backbone_design/models/nfmp_v4_branch_cross_dual_node.py",
+      "source_sha256": "b15268d8923881cdd01a783dbb8cf86659083eb8cd76e584d1cdec6e9bb4aa1a"
+    },
+    {
+      "path": "rna_backbone_design/models/nfmp_v4_branch_cross_dual_node_directional_cross_knn.py",
+      "source_sha256": "b3068f807064d4f94a7eafac73555a11cfa61d1f664dd90c79b39230fb792ebd"
+    },
+    {
+      "path": "rna_backbone_design/models/nfmp_v4_branch_cross_dual_node_knn.py",
+      "source_sha256": "7e5f7f75362b0bc9727303cab1b17655c2eef0693488dc6bbfe2fbd6a79b2f3d"
+    },
+    {
+      "path": "rna_backbone_design/models/node_embedder.py",
+      "source_sha256": "ade62e168a3a736d7beda5d98fc0c066fa5cdadfddf36052d3bdc44eb077f34f"
+    },
+    {
+      "path": "rna_backbone_design/models/nucleobase_flow_model_rel_v2.py",
+      "source_sha256": "e9e56b5ecae18124887f1948ef492d02518a818a31c2c895a2cc3a1050c5add6"
+    },
+    {
+      "path": "rna_backbone_design/models/nucleobase_flow_model_rel_v2_allpair.py",
+      "source_sha256": "eec91a32637e2164a86b828f40530f08ad3a7b9ff1fbada1f0918d40e6f56b79"
+    },
+    {
+      "path": "rna_backbone_design/models/nucleobase_flow_model_rel_v2_allpair_branch_cross_dual_node.py",
+      "source_sha256": "7a9af684cf52ee61086c2ccb9ee9634128be5c1f1bc5089d505af93936ef53c1"
+    },
+    {
+      "path": "rna_backbone_design/models/nucleobase_flow_model_rel_v2_allpair_branch_cross_dual_node_knn.py",
+      "source_sha256": "05289ee6af637b6f1106d94d129a9401c3cdbefdc71b42bde0b59b63037c85d6"
+    },
+    {
+      "path": "rna_backbone_design/models/nucleobase_flow_model_rel_v2_allpair_branch_cross_dual_node_predicted_feedback_directional_cross_knn.py",
+      "source_sha256": "b08e658c17afa9a28661acedb9892da6e923493c11e9ac204e9019f64883b2a3"
+    },
+    {
+      "path": "rna_backbone_design/models/nucleobase_flow_model_rel_v2_allpair_branch_cross_dual_node_predicted_feedback_knn.py",
+      "source_sha256": "55526824c83d5b17c6946d21bb87ea6d4e19378fd1ef3f73e16e3392838f7cef"
+    },
+    {
+      "path": "rna_backbone_design/models/nucleobase_flow_module_rel_v2_allpair_branchcrossdualnode_predfeedback_directionalcrossknn_noclash_noseq.py",
+      "source_sha256": "3708fcae6eed725bc59ba107b6fb1d81ea482095621f2613de288ae190ba59d2"
+    },
+    {
+      "path": "rna_backbone_design/models/nucleobase_flow_module_rel_v2_allpair_clash_noseq.py",
+      "source_sha256": "55436d9738a0c481d92b1e27bed13209635eaeca08b8c5e364fe66cedb6ad547"
+    },
+    {
+      "path": "rna_backbone_design/models/nucleobase_flow_module_rel_v2_allpair_noclash_noseq.py",
+      "source_sha256": "30156ac51967b77a5c9a57016681fb41a65f804cae970a9e1567c8569c8a9773"
+    },
+    {
+      "path": "rna_backbone_design/models/nucleobase_flow_module_rel_v2_allpair_suiteprojected_noclash_noseq.py",
+      "source_sha256": "582890de39eb615ba280acc199e821d327d788a27af3465c57e7a1dce9e05ff9"
+    },
+    {
+      "path": "rna_backbone_design/models/nucleobase_flow_module_rel_v2_nogeom_noseq.py",
+      "source_sha256": "d19818eff304437f3bbc01bd838276bed459b8fb7587bbb5b5182e62d1140f30"
+    },
+    {
+      "path": "rna_backbone_design/models/rna_geometry_losses.py",
+      "source_sha256": "52841192adaf4dd0109f92a5b2c12e7fc6ed0dcb6ba618ae730290d0994327e5"
+    },
+    {
+      "path": "rna_backbone_design/models/torsion_net.py",
+      "source_sha256": "76f82ecc85bd3d040cf792fae6c97ccbf0e7f3b930bf02b1c1959a301928a34b"
+    },
+    {
+      "path": "rna_backbone_design/models/utils.py",
+      "source_sha256": "a02f1a473f634307eb97edac3d47795e35c175e97df2930c58e824af012042fb"
+    }
+  ],
+  "excluded": [
+    "data",
+    "metadata",
+    "checkpoints",
+    "generated samples",
+    "logs",
+    "manuscripts",
+    "reviews",
+    "ablation entrypoints",
+    "third-party evaluation implementations and binaries"
+  ]
+}

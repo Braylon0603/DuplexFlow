@@ -1,0 +1,230 @@
+data_cfg:
+  csv_path: metadata/rna_metadata.csv
+  filtering:
+    max_len: 150
+    min_len: 40
+  min_t: 0.01
+  samples_per_eval_length: 5
+  num_eval_lengths: 10
+  batch_size: 28
+  max_batch_size: 28
+  max_squared_res: 375000
+  max_num_res_squared: 375000
+  linear_effect: false
+  eval_batch_size: 5
+  num_workers: 4
+  prefetch_factor: 2
+  loader:
+    num_workers: 4
+interpolant:
+  min_t: 0.01
+  rots:
+    train_schedule: linear
+    sample_schedule: exp
+    exp_rate: 10
+  trans:
+    train_schedule: linear
+    sample_schedule: linear
+  sampling:
+    num_timesteps: 50
+  self_condition: ${model.edge_features.self_condition}
+  use_two_timestep: false
+  alpha: 0.5
+model:
+  use_flashipa: false
+  node_embed_size: 256
+  edge_embed_size: 128
+  symmetric: false
+  node_features:
+    c_s: ${model.node_embed_size}
+    c_pos_emb: 128
+    c_timestep_emb: 128
+    embed_diffuse_mask: false
+    max_num_res: 2000
+    timestep_int: 1000
+  edge_features:
+    single_bias_transition_n: 2
+    c_s: ${model.node_embed_size}
+    c_p: ${model.edge_embed_size}
+    relpos_k: 64
+    use_rbf: true
+    num_rbf: 32
+    feat_dim: 64
+    num_bins: 22
+    self_condition: true
+    projection_guidance:
+      enabled: true
+      strength: 1.0
+      blend_prev: 0.5
+      project_o5: true
+      project_op_atoms: true
+      use_input_torsions: true
+      feat_scale: 1.0
+  ipa:
+    c_s: ${model.node_embed_size}
+    c_z: ${model.edge_embed_size}
+    c_hidden: 128
+    no_heads: 8
+    no_qk_points: 8
+    no_v_points: 12
+    seq_tfmr_num_heads: 4
+    seq_tfmr_num_layers: 2
+    num_blocks: 6
+  nfmp:
+    n_heads: 4
+    msg_hidden: 64
+    v_dim: 64
+    qk_dim: 64
+    score_hidden: 64
+    cross_strength: 1.0
+  knn_edges:
+    enabled: true
+    k_bb: 32
+    k_base: 32
+    k_cross: 32
+    seq_window: 4
+    include_self: true
+  predicted_feedback:
+    enabled: true
+    strength: 1.0
+    time_power: 1.0
+experiment:
+  debug: false
+  seed: 123
+  num_devices: 1
+  warm_start: null
+  warm_start_cfg_override: true
+  use_swa: false
+  batch_ot:
+    enabled: true
+    cost: kabsch
+    noise_per_sample: 1
+    permute: false
+  training:
+    min_plddt_mask: null
+    loss: se3_vf_loss
+    bb_atom_scale: 0.1
+    trans_scale: 0.1
+    translation_loss_weight: 2.0
+    t_normalize_clip: 0.9
+    rotation_loss_weights: 1.0
+    aux_loss_weight: 1.0
+    aux_loss_t_pass: 0.25
+    tors_loss_scale: 1.0
+    base_frame_loss_weight: 1.0
+    num_non_frame_atoms: 0
+    seq_loss_weight: 0.0
+    rel_frame_loss_weight: 1.0
+    base_pair_geom_loss_weight: 1.0
+    allpair_dist_scale: 0.1
+    allpair_base_dist_loss_weight: 1.0
+    allpair_cross_dist_loss_weight: 1.0
+    allpair_bb_repulsion_loss_weight: 0.0
+    allpair_base_repulsion_loss_weight: 0.0
+    allpair_cross_repulsion_loss_weight: 0.0
+    allpair_bb_min_distance: 3.0
+    allpair_base_min_distance: 3.0
+    allpair_cross_min_distance: 2.5
+    steric_repulsion_loss_weight: 0.0
+    steric_tolerance: 0.6
+    suite_projection:
+      enabled: true
+      blend_prev: 0.5
+      strength: 1.0
+      project_o5: true
+      project_op_atoms: true
+  wandb:
+    name: duplexflow-k32
+    project: duplexflow
+    save_code: false
+    tags:
+    - rel-base-v2
+    - nupa
+    - allpair-edge
+    - branch-cross
+    - dual-node
+    - predicted-feedback
+    - knn-edge-mask
+    - directional-cross-knn
+    - receiver-specific-cross
+    - edge-residual
+    - suite-projected
+    - backbone-projection
+    - phosphodiester
+    - noclash
+    - noseq
+    mode: offline
+  optimizer:
+    lr: 0.0001
+  trainer:
+    overfit_batches: 0
+    min_epochs: 1
+    max_epochs: 200
+    max_time: 05:23:00:00
+    accelerator: gpu
+    log_every_n_steps: 1
+    deterministic: false
+    ddp_backend: nccl
+    check_val_every_n_epoch: 20
+    accumulate_grad_batches: 1
+    num_sanity_val_steps: 0
+    gradient_clip_val: 1.0
+    gradient_clip_algorithm: norm
+  checkpointer:
+    dirpath: ckpt/${experiment.wandb.project}/${experiment.wandb.name}/
+    save_last: true
+    save_top_k: -1
+    monitor: null
+    mode: min
+    every_n_epochs: 20
+    save_on_train_epoch_end: true
+    filename: epoch={epoch:03d}-step={step}
+    auto_insert_metric_name: false
+  log_wandb: false
+inference:
+  run_inference: true
+  seed: 123
+  ckpt_path: checkpoints/duplexflow.ckpt
+  output_dir: samples
+  name: duplexflow-k32
+  evalsuite:
+    run_eval: false
+    eval_save_dir: evaluation/duplexflow-k32
+    gpu_id1: 0
+    gpu_id2: 0
+    paths:
+      rnasolo_path: data/rnasolo/
+      rnasolo_metadata_path: metadata/rna_metadata.csv
+      usalign_path: rna_backbone_design/tools/cpp/USalign
+      qtmclust_path: rna_backbone_design/tools/cpp/qTMclust
+      tmscore_path: rna_backbone_design/tools/cpp/TMscore
+    constants:
+      seqlen_range:
+      - 40
+      - 150
+      tm_thresh: 0.45
+      rmsd_thresh: 5.5
+  use_gpu: true
+  num_gpus: 1
+  save_base_frames: true
+  interpolant:
+    min_t: 0.01
+    rots:
+      corrupt: true
+      sample_schedule: exp
+      exp_rate: 10
+    trans:
+      corrupt: true
+      sample_schedule: linear
+    sampling:
+      num_timesteps: 100
+      trans_step_noise_scale: 0.0
+      rel_trans_step_noise_scale: 0.0
+    self_condition: true
+  samples:
+    samples_per_length: 20
+    min_length: 40
+    max_length: 150
+    length_step: 10
+    length_subset: null
+    overwrite: false
